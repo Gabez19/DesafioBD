@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">TestRoom</string>
+    <string name="etDigiteNome">Digite seu nome</string>
+    <string name="btnSalvar">Salvar</string>
+    <string name="btnAtualizar">Atualizar</string>
+    <string name="btnBuscar">Buscar</string>
+    <string name="btnExcluir">Excluir</string>
+    <string name="tvResultado">Resultado</string>
+</resources>
