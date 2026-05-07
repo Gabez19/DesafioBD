@@ -17,64 +17,71 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val nome = findViewById<EditText>(R.id.etDigiteNome)
-        val salvar = findViewById<Button>(R.id.btnSalvar)
-        val buscar = findViewById<Button>(R.id.btnBuscar)
-        val atualizar = findViewById<Button>(R.id.btnAtualizar)
-        val excluir = findViewById<Button>(R.id.btnExcluir)
-        val resultado = findViewById<TextView>(R.id.tvResultado)
+        // 1. Referências da UI
+        val etId = findViewById<EditText>(R.id.etDigiteId)
+        val etNome = findViewById<EditText>(R.id.etDigiteNome)
+        val btnSalvar = findViewById<Button>(R.id.btnSalvar)
+        val btnBuscar = findViewById<Button>(R.id.btnBuscar)
+        val btnAtualizar = findViewById<Button>(R.id.btnAtualizar)
+        val btnExcluir = findViewById<Button>(R.id.btnExcluir)
+        val tvResultado = findViewById<TextView>(R.id.tvResultado)
 
+        // 2. Instância única do banco Room
         val db = Room.databaseBuilder(
             applicationContext,
             AppDatabase::class.java, "database-name"
         ).build()
 
-        val usuarioDao = db.usuarioDao() // representa o banco
+        val usuarioDao = db.usuarioDao()
 
-        salvar.setOnClickListener {
-            val texto = nome.text.toString() // pegar o que foi digitado (texto)
-            lifecycleScope.launch { // coroutines
-                usuarioDao.salvar(Usuario(texto = texto)) // salvar o usuário no banco de dados
-                resultado.text = "Usuário salvo com sucesso!"
+        btnSalvar.setOnClickListener {
+            val texto = etNome.text.toString()
+            lifecycleScope.launch {
+                usuarioDao.salvar(Usuario(texto = texto))
+                tvResultado.text = "Usuário salvo com sucesso!"
+                etNome.text.clear() // Limpa o campo após salvar
             }
         }
 
-        buscar.setOnClickListener {
-            lifecycleScope.launch {
-                val usuario = usuarioDao.buscarUltimo()
-
-                if (usuario != null) {
-                    resultado.text = usuario.texto
-                } else {
-                    resultado.text = "Nenhum usuário encontrado!"
-                }
-             }
-        }
-
-        atualizar.setOnClickListener {
-            val novoNome = nome.text.toString()
-
-            lifecycleScope.launch {
-                val usuario = usuarioDao.buscarUltimo()
-
-                if (usuario != null) {
-                    val usuarioAtualizado = Usuario(
-                        id = usuario.id,
-                        texto = novoNome
-                    )
-                    usuarioDao.atualizar(usuarioAtualizado)
-                    resultado.text = "Usuário atualizado com sucesso!"
+        btnBuscar.setOnClickListener {
+            val idDigitado = etId.text.toString().toIntOrNull()
+            if (idDigitado != null) {
+                lifecycleScope.launch {
+                    val usuario = usuarioDao.buscarPorId(idDigitado)
+                    if (usuario != null) {
+                        tvResultado.text = "ID: ${usuario.id}, Nome: ${usuario.texto}"
+                        etNome.setText(usuario.texto)
+                    } else {
+                        tvResultado.text = "Nenhum usuário encontrado!"
+                    }
                 }
             }
         }
 
-        excluir.setOnClickListener {
-            lifecycleScope.launch {
-                val usuario = usuarioDao.buscarUltimo()
+        btnAtualizar.setOnClickListener {
+            val idDigitado = etId.text.toString().toIntOrNull()
+            val novoNome = etNome.text.toString()
 
-                if (usuario != null) {
-                    usuarioDao.deletar(usuario)
-                    resultado.text = "Usuário excluído com sucesso!"
+            if (idDigitado != null) {
+                lifecycleScope.launch {
+                    // O Room usa o ID para saber QUAL linha do SQLite deve ser alterada
+                    val usuarioEditado = Usuario(id = idDigitado, texto = novoNome)
+                    usuarioDao.atualizar(usuarioEditado)
+                    tvResultado.text = "ID $idDigitado atualizado!"
+                }
+            }
+        }
+
+        btnExcluir.setOnClickListener {
+            val idDigitado = etId.text.toString().toIntOrNull()
+            if (idDigitado != null) {
+                lifecycleScope.launch {
+                    // Criamos um objeto com o ID alvo para o SQLite deletar
+                    val usuarioParaRemover = Usuario(id = idDigitado, texto = "")
+                    usuarioDao.deletar(usuarioParaRemover)
+                    tvResultado.text = "ID $idDigitado excluído!"
+                    etId.text.clear()
+                    etNome.text.clear()
                 }
             }
         }

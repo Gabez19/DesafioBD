@@ -10,10 +10,10 @@ import androidx.room.Update
 interface UsuarioDao {
     @Insert
     suspend fun salvar(valor: Usuario)
-    @Query("SELECT * FROM Usuario ORDER BY id DESC LIMIT 1")
-    suspend fun buscarUltimo(): Usuario?
+    @Query("SELECT * FROM Usuario WHERE id = :id")
+    suspend fun buscarPorId(id: Int): Usuario?
     @Update
-    suspend fun atualizar(valor: Usuario)
+    suspend fun atualizar(usuario: Usuario)
     @Delete
-    suspend fun deletar(valor: Usuario)
+    suspend fun deletar(usuario: Usuario)
 }
